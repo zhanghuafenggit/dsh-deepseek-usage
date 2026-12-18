@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DeepSeek usage dashboard",
+    "description": "Shows the DeepSeek balance, today's all-model token usage and today's estimated spend above the account menu in the left sidebar. Balance comes from DEEPSEEK_API_KEY, falling back to the signed-in DeepSeek account. Today's tokens aggregate every provider in local DSH session logs; spend is estimated from DeepSeek's official pricing and may differ from a custom provider's bill."
+  }
+}

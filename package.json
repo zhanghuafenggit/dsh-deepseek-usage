@@ -1,0 +1,52 @@
+{
+  "name": "@local/dsh-deepseek-usage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "在 DeepSeek Harness 左侧栏底部显示 DeepSeek 余额、今日全模型 Token 用量与今日消费估算。",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "usage-core.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "docs"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhanghuafenggit/dsh-deepseek-usage.git"
+  },
+  "homepage": "https://github.com/zhanghuafenggit/dsh-deepseek-usage#readme",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "usage"
+  ]
+}

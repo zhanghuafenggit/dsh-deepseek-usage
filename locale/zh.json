@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DeepSeek 用量看板",
+    "description": "在左侧栏底部、账号菜单上方显示 DeepSeek 余额、今日全部模型 Token 用量与今日消费估算。余额优先取 DEEPSEEK_API_KEY，未配置时回退到已登录的 DeepSeek 账号；今日 Token 从本机会话日志汇总 DSH 客户端所有 provider 的用量；今日消费按 DeepSeek 官方价目估算，自配 provider 的实际价格可能不同。"
+  }
+}
