@@ -1,61 +1,87 @@
-# DeepSeek 用量看板
+# DeepSeek 用量看板 · DeepSeek Usage Dashboard
 
-![DeepSeek 用量看板在左侧栏底部的预览](docs/usage-card.png)
+[中文](#中文) · [English](#english)
 
-DeepSeek Harness（DSH）插件：在左侧栏底部、账号菜单上方显示一块紧凑的用量卡片，常驻当前页面。
+在 DeepSeek Harness（DSH）侧栏查看余额、今日全模型 Token 和预估消费。
 
-上图仅使用示例数据。
+See your DeepSeek balance, today's tokens across all models and estimated spend in the DSH sidebar.
 
-## 安装
+![侧栏用量卡片，使用模拟数据 / Sidebar card with sample data](docs/usage-card.png)
 
-下载源码并解压，在 DSH 的插件安装入口选择包含 package.json 的插件目录。也可以填写仓库地址 `https://github.com/zhanghuafenggit/dsh-deepseek-usage`。插件复用 DSH 的凭据，请勿把密钥写入插件目录。
+## 中文
 
-## 显示内容
+### 安装
 
-- **DeepSeek 余额**：当前 DeepSeek 账户余额（人民币/美元）。
-- **今日 Token**：北京时间今天 0 点起，DSH 客户端全部 provider 的已上报 token 合计（包括自己配置的 provider，不只 DeepSeek 官方）。
-- **今日消费**：按 DeepSeek 官方峰谷价估算的今日用量参考成本，前面带约等号（≈）。官方价目按模型名应用到 DeepSeek 系模型（包括自配 provider 里的 DeepSeek 模型）；其他模型只计入 Token。
-- 右下角显示更新时间；右上角 ↻ 按钮可手动刷新；「详情」按钮可打开统计口径与费用说明（键盘可操作，Esc 关闭）。
+插件声明兼容 DSH `^0.3.0-rc.3`。在终端执行以下命令，或使用桌面端的插件安装入口。
 
-数字每 20 秒自动刷新，切回页面/窗口时也会刷新。收起左侧栏时会变成一个 `¥` 小按钮，悬停可看摘要，点击刷新。
+```sh
+dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.0/dsh-deepseek-usage-1.0.0.tgz
+```
 
-## 数据口径
+桌面端可下载 [v1.0.0 安装包](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.0/dsh-deepseek-usage-1.0.0.tgz)，解压后从本地目录安装，选择含 `package.json` 的 `package` 目录。无需在插件目录填写密钥。
 
-- **余额**：优先用 DSH 凭据里的 `DEEPSEEK_API_KEY` 请求 DeepSeek 官方余额接口；没有可用的 Key 或请求失败时，回退到已登录的 DeepSeek 账号（`ctx.deepseekAccount.getBalance`）。只返回展示所需的总额与币种，不记录、不显示凭据。
-- **今日 Token**：通过 `ctx.sessionPersistence` 读取本机持久化的全部会话日志（DSH 客户端口径），汇总所有 provider 的模型用量；不限于 `deepseek-official` / `deepseek-account`。包含未缓存输入、缓存读取、缓存写入、输出；会排除 fork 继承的历史（`inheritedEventCount`），按 (turn, step) 的替换语义累计，并计入 `compaction/summary` 的用量。摘要里另有 `deepseekUsage` 单独保留 DeepSeek 两个 provider 的小计，供提示详情使用。
-- **今日消费**：按 DeepSeek 官方公开价（2026-12-18 核对）分别用 **空闲时段** 和 **高峰时段** 单价乘 token 数（按模型名匹配 DeepSeek 系模型，provider 不限）：
-  - `deepseek-flash`（含旧名）：缓存命中 0.02 / 0.04 元，未命中 1 / 2 元，输出 4 / 8 元（每百万 tokens，闲/峰）。
-  - `deepseek-v4-pro`：缓存命中 0.15 / 0.30 元，未命中 4.5 / 9 元，输出 13.5 / 27 元。
-  - 高峰：北京时间周一至周五（不含中国法定节假日）9:00–12:00、14:00–18:00；其余时段（含周末与法定节假日）为空闲。
-  - 价格来源：<https://api-docs.deepseek.com/zh-cn/quick_start/pricing>。2026 年法定节假日表随插件内置，2027 年起需更新。
-  - 这是**估算值**：余额仍只表示 DeepSeek 账户的余额，与 Token 用量分开统计；Token 是 DSH 客户端全模型口径。自配 provider 的实际价格可能不同（例如 其他渠道的 DeepSeek Flash 这里按 DeepSeek 官方 Flash 价目参考估算）；没有匹配价目的模型只计 Token，响应中的 `usage.unpricedTokens` 会记录其数量。实际费用以各 provider 的账单为准。
+### 如何看这张卡片
 
-## 实现与权限
+- **DeepSeek 余额**显示一个币种的钱包余额。点「详情」可看余额来源。查询失败时，仍可查看本地用量。
+- **今日全模型 Token**按北京时间从零点起统计 DSH 已保存会话中各渠道上报的未缓存输入、缓存读取、缓存写入和输出。其他应用的用量不会计入。
+- **今日消费 ≈** 是人民币估算值。即使经其他渠道调用，只要模型名匹配内置的 DeepSeek Flash 或 Pro 档位，也会按相应价格估算。未匹配的模型只计 Token，点「详情」可看未计价数量。实际费用以各渠道账单为准。
 
-- 插件包名：`@local/dsh-deepseek-usage`，注册的 Host 路由为 `GET /dsh-deepseek-usage/summary`（同源、需要已认证的浏览器 Peer）。
-- 唯一对外网络请求是 DeepSeek 官方余额接口 `https://api.deepseek.com/user/balance`；没有服务器、遥测或本地文件写入。会话日志只读。
-- 不读取或保存 API Key 内容；不写 profile 配置。
-- 显示资源：`locale/zh.json`、`locale/en.json`、`icon.svg`。
+页面可见时每 20 秒刷新，切回页面或窗口时也会刷新。点击 ↻ 可手动刷新。收起侧栏后，悬停在 ¥ 上可查看摘要，点击即可刷新。
 
-## 文件
+### 隐私与权限
 
-| 文件 | 作用 |
-|---|---|
-| `index.js` | Host 入口：摘要路由、余额查询、会话用量聚合 |
-| `usage-core.js` | 纯函数：按日 token 折叠、峰谷价格、跨会话汇总 |
-| `client.js` | Client 模块：`sidebar.footer.action` 槽位卡片、自动刷新 |
-| `cordis.patch.yml` | Bundle 的插件插入声明 |
-| `locale/*.json` | 插件管理页的标题和描述 |
-| `icon.svg` | 插件图标 |
+- DSH 宿主端先从凭据服务读取 `DEEPSEEK_API_KEY`，缺失时读取同名环境变量。查询余额时通过 Bearer 请求头把该密钥发送至 `https://api.deepseek.com/user/balance`。无密钥或请求失败时，尝试通过 DSH 已登录的 DeepSeek 账号服务查询余额。
+- 插件通过 `sessionPersistence` 只读打开本机会话日志，在宿主端计算用量。余额请求不附带会话内容。插件不写入密钥、会话或配置文件，也不发送遥测。
+- 侧栏通过同源 `GET /dsh-deepseek-usage/summary` 读取余额、渠道和模型名、用量、费用及状态。接口要求 DSH 宿主鉴权，仅接受 GET 请求。共享宿主时请留意哪些人能查看这些信息。
 
-## 限制
+### 统计限制
 
-- 实时会话日志通过 `sessionPersistence` 按 revision 增量缓存；没有日志 revision 变化时不会重新读取。扫描若遇到无法读取的会话会保留上一次成功缓存，并在响应中给出 `unreadableSessions` 数量。
-- 峰谷时段用 `step/start` 的时间近似官方“服务端收到请求”的时间；跨越时段边界的请求可能有偏差。
-- DeepSeek 官方价目表与节假日表是静态内置的；官方改价后需要更新 `usage-core.js`。非 DeepSeek 系的自配模型只统计 Token，不估算消费。
-- 颜色使用宿主主题变量（`--dsw-alias-*` 等），跟随用户当前皮肤与深浅主题；支持浅色和深色主题。
-- 只在 DeepSeek Harness Desktop 0.3.0-rc.3 上验证。
+会话用量按上报时间归日，排除分叉继承的历史，计入上下文压缩摘要。同一步连续上报会修正前一次用量，重试后另计。日志缺失、尚未落盘或读取失败会影响结果，读取失败时可能沿用当天缓存。
 
-## 许可
+[内置价格表](usage-core.js)不会自动同步[官方价目](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)。模型名含 `deepseek` 且含 `v4-pro`、`v4pro` 或 `reasoner` 时按 Pro 档估算，否则含 `deepseek` 和 `flash` 时按 Flash 档估算。缓存写入按未命中计价。插件以步骤开始时间近似请求时间，缺失时用上报时间。北京时间周一至周五 09:00–12:00、14:00–18:00 为高峰，排除内置的 2026 年节假日。其他年份未维护节假日例外。
+
+## English
+
+### Installation
+
+The plugin declares support for DSH `^0.3.0-rc.3`. Run this command in a terminal.
+
+```sh
+dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.0/dsh-deepseek-usage-1.0.0.tgz
+```
+
+On Desktop, you can also download the [v1.0.0 package](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.0/dsh-deepseek-usage-1.0.0.tgz), extract it and select the `package` folder containing `package.json` in the local plugin installer. Keep API keys out of the plugin directory.
+
+### Reading the card
+
+- **DeepSeek balance** shows one currency at a time. Open **Details** to see the source. Local usage remains available if the balance lookup fails.
+- **Tokens today · all** counts uncached input, cache reads, cache writes and output reported by all providers in persisted DSH sessions since midnight in Beijing (UTC+8). Usage from other apps is excluded.
+- **Spent today ≈** estimates CNY costs for recognized DeepSeek Flash and Pro models across providers. Other models count toward tokens only. **Details** shows any unpriced tokens. Check each provider's bill for actual charges.
+
+The visible page refreshes every 20 seconds and when it regains visibility or focus. Click ↻ to refresh manually. With the sidebar collapsed, hover over ¥ for a summary or click it to refresh.
+
+### Privacy and access
+
+The host reads `DEEPSEEK_API_KEY` from DSH credentials, falling back to the environment variable of the same name. It sends the key as a Bearer token to `https://api.deepseek.com/user/balance`. If the key is missing or the request fails, the plugin tries the signed-in DeepSeek account service in DSH.
+
+The host opens local session logs read-only via `sessionPersistence` and computes usage locally. Balance requests exclude session content. The plugin does not write keys, sessions or configuration files or send telemetry.
+
+The sidebar reads balance, provider and model names, usage, costs and status from the same-origin endpoint `GET /dsh-deepseek-usage/summary`. The route requires DSH authentication and accepts GET only. On shared hosts, check who can view this information.
+
+### Limitations
+
+Usage follows the reporting date. The plugin skips inherited fork history and includes compaction summaries. Consecutive samples for the same step correct the previous sample. Retries count separately. Missing, pending or unreadable logs can affect totals. A failed read may reuse the last successful summary for that day.
+
+The [built-in rates](usage-core.js) do not automatically track [official pricing](https://api-docs.deepseek.com/quick_start/pricing). Model names must contain `deepseek`. Names containing `v4-pro`, `v4pro` or `reasoner` use the Pro tier, followed by the Flash tier for names containing `flash`. Cache writes count as misses. The plugin approximates request time using step start or, if unavailable, the report time. Peak hours are 09:00–12:00 and 14:00–18:00 Beijing time on weekdays, excluding built-in holidays for 2026 only.
+
+## 离线测试 · Offline tests
+
+在源码仓库运行，使用模拟事件，无需凭据或联网。
+
+Run from the source checkout with synthetic events. No credentials or network required.
+
+```sh
+node --test usage-core.test.js
+```
 
 [MIT](LICENSE)

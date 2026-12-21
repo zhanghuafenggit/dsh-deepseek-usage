@@ -6,7 +6,7 @@
  *
  * Balance: DSH credentials first (DEEPSEEK_API_KEY), then the signed-in
  * DeepSeek account service. Token usage: persisted session logs opened through
- * sessionPersistence; only DeepSeek providers are counted. Cost: official
+ * sessionPersistence; all providers count toward tokens. Cost: official
  * DeepSeek peak/off-peak prices applied to each provider-reported usage sample.
  */
 import fs from 'node:fs'
@@ -29,8 +29,9 @@ const JSON_HEADERS = {
 }
 
 function shortError(error) {
-  const message = error && (error.message || error.name)
-  return String(message || error || 'unknown error').replace(/\s+/g, ' ').slice(0, 180)
+  if (error?.name === 'TimeoutError') return '请求超时'
+  if (/^HTTP [45]\d{2}$/.test(error?.message)) return error.message
+  return '读取失败，请检查权限或网络后重试'
 }
 
 function balanceFailure(apiKeyState, apiKeyError, accountState, accountError) {
@@ -215,7 +216,7 @@ export function apply(ctx) {
       } catch (error) {
         unreadable += 1
         if (cached && cached.day === info.key) mergeSessionSummary(aggregate, cached.summary)
-        console.warn('[deepseek-usage] session skipped:', id, shortError(error))
+        console.warn('[deepseek-usage] session skipped:', shortError(error))
       } finally {
         if (handle) {
           try { await handle.close() } catch { /* best-effort cleanup */ }
@@ -263,6 +264,7 @@ export function apply(ctx) {
   }
 
   async function handleSummary(request) {
+    if (request.method !== 'GET') return new Response(null, {status: 405, headers: {Allow: 'GET'}})
     try {
       const url = new URL(request.url, 'http://localhost')
       const force = url.searchParams.get('refresh') === '1'
@@ -291,6 +293,7 @@ export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: ROUTE,
+    auth: 'required',
     resource: handleSummary,
   }))
 }
