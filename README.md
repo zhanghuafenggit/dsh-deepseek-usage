@@ -12,13 +12,13 @@ See your DeepSeek balance, today's tokens across all models and estimated spend 
 
 ### 安装
 
-插件声明兼容 DSH `^0.3.0-rc.3`。在终端执行以下命令，或使用桌面端的插件安装入口。
+插件声明兼容 DSH `>=0.3.0-rc.3 <0.4.0-0 || 0.4.0-alpha.1`。在终端执行以下命令，或使用桌面端的插件安装入口。
 
 ```sh
-dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.0/dsh-deepseek-usage-1.0.0.tgz
+dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.1/dsh-deepseek-usage-1.0.1.tgz
 ```
 
-桌面端可下载 [v1.0.0 安装包](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.0/dsh-deepseek-usage-1.0.0.tgz)，解压后从本地目录安装，选择含 `package.json` 的 `package` 目录。无需在插件目录填写密钥。
+桌面端可下载 [v1.0.1 安装包](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.1/dsh-deepseek-usage-1.0.1.tgz)，解压后从本地目录安装，选择含 `package.json` 的 `package` 目录。无需在插件目录填写密钥。
 
 ### 如何看这张卡片
 
@@ -44,13 +44,13 @@ dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/do
 
 ### Installation
 
-The plugin declares support for DSH `^0.3.0-rc.3`. Run this command in a terminal.
+The plugin declares support for DSH `>=0.3.0-rc.3 <0.4.0-0 || 0.4.0-alpha.1`. Run this command in a terminal.
 
 ```sh
-dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.0/dsh-deepseek-usage-1.0.0.tgz
+dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.1/dsh-deepseek-usage-1.0.1.tgz
 ```
 
-On Desktop, you can also download the [v1.0.0 package](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.0/dsh-deepseek-usage-1.0.0.tgz), extract it and select the `package` folder containing `package.json` in the local plugin installer. Keep API keys out of the plugin directory.
+On Desktop, you can also download the [v1.0.1 package](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.1/dsh-deepseek-usage-1.0.1.tgz), extract it and select the `package` folder containing `package.json` in the local plugin installer. Keep API keys out of the plugin directory.
 
 ### Reading the card
 

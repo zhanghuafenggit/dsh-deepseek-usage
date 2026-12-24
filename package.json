@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-deepseek-usage",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "在 DeepSeek Harness 左侧栏底部显示 DeepSeek 余额、今日全模型 Token 用量与今日消费估算。",
@@ -24,7 +24,7 @@
     "docs"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.3"
+    "dsh": ">=0.3.0-rc.3 <0.4.0-0 || 0.4.0-alpha.1"
   },
   "dsh": {
     "bundle": {
