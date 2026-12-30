@@ -3,7 +3,7 @@
  *
  * The token-usage fold mirrors @deepseek-ai/dsh-token-meter's tokenUsage
  * projection: a provider-reported usage sample replaces an earlier sample for
- * the same (turn, step), while llm/retry-started closes the replacement slot.
+ * the same (turn, step) until llm/retry-started or a finished assistant/attempt.
  * Samples are attributed to the local calendar day of their settlement event.
  */
 
@@ -94,6 +94,11 @@ function addBuckets(target, delta) {
   target.cacheReadTokens += delta.cacheReadTokens
   target.cacheWriteTokens += delta.cacheWriteTokens
   target.totalTokens += delta.inputTokens + delta.outputTokens + delta.cacheReadTokens + delta.cacheWriteTokens
+}
+
+function lastStreamChunk(stream, type) {
+  if (!Array.isArray(stream)) return
+  return stream.findLast(part => part?.type === 'chunk' && part.chunk?.type === type)?.chunk
 }
 
 function sameBuckets(left, right) {
@@ -187,26 +192,17 @@ export function summarizeSessionDay(events, options) {
     }
     if (event.type === 'assistant/message' || event.type === 'assistant/attempt') {
       if (!data) continue
-      let usage = event.type === 'assistant/message' ? data.usage : undefined
-      if (!usage && event.type === 'assistant/attempt' && Array.isArray(data.stream)) {
-        for (let j = data.stream.length - 1; j >= 0; j -= 1) {
-          const part = data.stream[j]
-          if (part && part.type === 'chunk' && part.chunk && part.chunk.type === 'usage') {
-            usage = part.chunk.usage
-            break
-          }
-        }
-      }
+      const attempt = event.type === 'assistant/attempt'
+      const usage = attempt ? lastStreamChunk(data.stream, 'usage')?.usage : data.usage
       if (!usage) continue
       const key = data.turn + ':' + data.step
       const buckets = bucketsFrom(usage)
       const previous = last && last.turn === data.turn && last.step === data.step ? last.buckets : null
-      if (previous && sameBuckets(previous, buckets)) {
-        last = { turn: data.turn, step: data.step, buckets }
-        continue
-      }
+      // A completed attempt can be resent without retry-started, even after an identical sample.
+      const finished = attempt && lastStreamChunk(data.stream, 'finish')
+      last = finished ? null : { turn: data.turn, step: data.step, buckets }
+      if (previous && sameBuckets(previous, buckets)) continue
       const delta = previous ? subtractBuckets(buckets, previous) : buckets
-      last = { turn: data.turn, step: data.step, buckets }
       if (time < start || time >= end) continue
       const source = data.message && data.message.source
       const provider = (source && source.provider) || currentMeta.provider

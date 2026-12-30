@@ -54,6 +54,38 @@ test('last attempt sample is corrected by the final message, retry starts a new 
   assert.equal(result.models.length, 1)
 })
 
+const sample = inputTokens => ({ type: 'chunk', chunk: { type: 'usage', usage: { inputTokens } } })
+const finish = { type: 'chunk', chunk: { type: 'finish', reason: { kind: 'max-tokens', maxTokens: 100 } } }
+
+function attempt(time, ...stream) {
+  return { type: 'assistant/attempt', time, data: { turn: 1, step: 1, stream } }
+}
+
+test('a finished attempt and a same-step resend both count without retry-started', () => {
+  const time = at('10:00')
+  const header = { type: 'request/header', time, data: { header: { config: flash } } }
+  const resend = message(time, 1, { inputTokens: 8000 })
+  for (const stream of [[sample(500), sample(10000), finish], [finish, sample(10000)]]) {
+    const result = summarizeSessionDay([header, attempt(time, ...stream), resend, resend], day)
+    for (const row of [result.all, result.deepseek, result.models[0]]) {
+      assert.equal(row.totalTokens, 18000)
+      assert.equal(row.calls, 2)
+      assert.ok(Math.abs(row.costCny - 0.036) < 1e-12)
+    }
+  }
+})
+
+test('finish closes a corrected or unchanged sample only when usage is present', () => {
+  const time = at('10:00')
+  const total = (...stream) => summarizeSessionDay([
+    attempt(time, sample(10)), attempt(time, ...stream), message(time, 1, { inputTokens: 8 }),
+  ], day).all.totalTokens
+  assert.equal(total(sample(10), finish), 18)
+  assert.equal(total(sample(12), finish), 20)
+  assert.equal(total(finish), 8)
+  assert.equal(total(sample(12)), 8)
+})
+
 test('third-party Flash uses step start for pricing and counts cache writes as misses', () => {
   const result = summarizeSessionDay([
     { type: 'step/start', time: at('08:59'), data: { turn: 1, step: 1 } },

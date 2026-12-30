@@ -19,10 +19,10 @@ DSH 从 0.4.0-alpha.1 起的 0.4 预览版和正式版均在范围内。已用 0
 在终端执行以下命令，或使用桌面端的插件安装入口。
 
 ```sh
-dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.2/dsh-deepseek-usage-1.0.2.tgz
+dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.3/dsh-deepseek-usage-1.0.3.tgz
 ```
 
-桌面端可下载 [v1.0.2 安装包](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.2/dsh-deepseek-usage-1.0.2.tgz)，解压后从本地目录安装，选择含 `package.json` 的 `package` 目录。无需在插件目录填写密钥。
+桌面端可下载 [v1.0.3 安装包](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.3/dsh-deepseek-usage-1.0.3.tgz)，解压后从本地目录安装，选择含 `package.json` 的 `package` 目录。无需在插件目录填写密钥。
 
 ### 如何看这张卡片
 
@@ -40,7 +40,7 @@ dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/do
 
 ### 统计限制
 
-会话用量按上报时间归日，排除分叉继承的历史，计入上下文压缩摘要。同一步连续上报会修正前一次用量，重试后另计。日志缺失、尚未落盘或读取失败会影响结果，读取失败时可能沿用当天缓存。
+会话用量按上报时间归日，排除分叉继承的历史，计入上下文压缩摘要。同一次请求多次上报用量时取最后一次。请求结束后在同一步重发，两次用量分别计入，包含上下文压缩后自动重发的情况。日志缺失、尚未落盘或读取失败会影响结果，读取失败时可能沿用当天缓存。
 
 [内置价格表](usage-core.js)不会自动同步[官方价目](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)。模型名含 `deepseek` 且含 `v4-pro`、`v4pro` 或 `reasoner` 时按 Pro 档估算，否则含 `deepseek` 和 `flash` 时按 Flash 档估算。缓存写入按未命中计价。插件以步骤开始时间近似请求时间，缺失时用上报时间。北京时间周一至周五 09:00–12:00、14:00–18:00 为高峰，排除内置的 2026 年节假日。其他年份未维护节假日例外。
 
@@ -55,10 +55,10 @@ The range includes 0.4 prereleases from 0.4.0-alpha.1 and stable 0.4 releases. T
 Run this command in a terminal.
 
 ```sh
-dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.2/dsh-deepseek-usage-1.0.2.tgz
+dsh plugin add https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.3/dsh-deepseek-usage-1.0.3.tgz
 ```
 
-On Desktop, you can also download the [v1.0.2 package](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.2/dsh-deepseek-usage-1.0.2.tgz), extract it and select the `package` folder containing `package.json` in the local plugin installer. Keep API keys out of the plugin directory.
+On Desktop, you can also download the [v1.0.3 package](https://github.com/zhanghuafenggit/dsh-deepseek-usage/releases/download/v1.0.3/dsh-deepseek-usage-1.0.3.tgz), extract it and select the `package` folder containing `package.json` in the local plugin installer. Keep API keys out of the plugin directory.
 
 ### Reading the card
 
@@ -78,7 +78,7 @@ The sidebar reads balance, provider and model names, usage, costs and status fro
 
 ### Limitations
 
-Usage follows the reporting date. The plugin skips inherited fork history and includes compaction summaries. Consecutive samples for the same step correct the previous sample. Retries count separately. Missing, pending or unreadable logs can affect totals. A failed read may reuse the last successful summary for that day.
+Usage follows the reporting date. The plugin skips inherited fork history and includes compaction summaries. The latest usage sample replaces earlier samples for the same request. A resend after a finished attempt counts separately, including a resend after context compaction. Missing, pending or unreadable logs can affect totals. A failed read may reuse the last successful summary for that day.
 
 The [built-in rates](usage-core.js) do not automatically track [official pricing](https://api-docs.deepseek.com/quick_start/pricing). Model names must contain `deepseek`. Names containing `v4-pro`, `v4pro` or `reasoner` use the Pro tier, followed by the Flash tier for names containing `flash`. Cache writes count as misses. The plugin approximates request time using step start or, if unavailable, the report time. Peak hours are 09:00–12:00 and 14:00–18:00 Beijing time on weekdays, excluding built-in holidays for 2026 only.
 
@@ -89,7 +89,7 @@ The [built-in rates](usage-core.js) do not automatically track [official pricing
 Run from the source checkout with synthetic events. No credentials or network required.
 
 ```sh
-node --test usage-core.test.js
+node --test
 ```
 
 [MIT](LICENSE)
